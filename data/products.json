@@ -1,0 +1,16 @@
+[
+  {
+    "image": "images/product-hikvision-3k.jpg",
+    "alt": "علبة كاميرا هيك فيجن 3K",
+    "brand": "HIKVISION",
+    "title": "كاميرا 3K Smart Hybrid Light",
+    "text": "موديل DS-2CE16K0T-EXLPF، عدسة 3.6 مم، ومقاومة للعوامل الجوية IP67."
+  },
+  {
+    "image": "images/product-hikvision-audio.jpg",
+    "alt": "علبة نظام صوت هيك فيجن Analog Audio Kit",
+    "brand": "HIKVISION",
+    "title": "نظام صوت Analog Audio Kit",
+    "text": "أربع سماعات سقف مع أمبليفاير 100V وتحكم مستقل في الصوت."
+  }
+]

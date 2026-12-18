@@ -1,0 +1,22 @@
+{
+  "_help": "عدّل الأرقام هنا بس. أي رقم 0 معناه إن السعر لسه مش محدد، ومش هيظهر في الحساب.",
+  "currency": "ج.م",
+  "updated": "",
+  "pricePerCamera": 0,
+  "recorders": {
+    "DVR": { "4": 0, "8": 0, "16": 0, "32": 0 },
+    "NVR": { "4": 0, "8": 0, "16": 0, "32": 0 }
+  },
+  "cablePerMeter": 0,
+  "connectorsPerCamera": 0,
+  "disks": {
+    "0": 0,
+    "500GB": 0,
+    "1TB": 0,
+    "2TB": 0,
+    "4TB": 0,
+    "6TB": 0,
+    "8TB": 0
+  },
+  "installationPerCamera": 0
+}
