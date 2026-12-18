@@ -27,5 +27,5 @@
     "8TB": 0
   },
   "diskIncludedSize": "500GB",
-  "diskPriceMode": "full"
+  "diskIncludedDeduction": 500
 }

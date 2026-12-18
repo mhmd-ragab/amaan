@@ -267,12 +267,11 @@
       var diskPrice = num(diskTable[disk]);
       if (disk && disk === includedDisk) {
         /* الهارد الافتراضي داخل سعر الباكدج */
-      } else if (diskPrice > 0) {
-        var diskAdd = prices.diskPriceMode === 'difference'
-          ? diskPrice - num(diskTable[includedDisk])
-          : diskPrice;
+      } else {
+        var diskDeduction = num(prices.diskIncludedDeduction);
+        var diskAdd = diskPrice - diskDeduction;
         if (diskAdd !== 0) {
-          lines.push({ label: 'هارد ' + selectedText(form.disk), amount: diskAdd });
+          lines.push({ label: 'هارد ' + selectedText(form.disk) + (diskDeduction > 0 ? ' (بدل الهارد الداخل)' : ''), amount: diskAdd });
           total += diskAdd;
         }
       }
