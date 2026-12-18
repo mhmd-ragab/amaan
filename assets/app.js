@@ -68,6 +68,12 @@
         observer.observe(el);
       }
     });
+    /* safety net: never leave content hidden */
+    window.setTimeout(function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.reveal:not(.in)'), function (el) {
+        el.classList.add('in');
+      });
+    }, 2500);
   }
   watchReveal();
 
