@@ -240,10 +240,17 @@
 
     if (prices) {
       /* package price: 4-camera package, plus the per-camera step beyond it */
-      var pkg = (prices.packages || {})['4'] || 0;
+      var pkgTable = prices.packages || {};
       var step = num(prices.perExtraCamera);
-      var base = pkg + (cameras - 4) * step;
-      if (base < 0) base = 0;
+      var base;
+      if (pkgTable[String(cameras)] !== undefined) {
+        /* سعر باكدج جاهز لعدد الكاميرات ده */
+        base = num(pkgTable[String(cameras)]);
+      } else {
+        /* أي عدد تاني: باكدج 4 + فرق الكاميرات */
+        base = num(pkgTable['4']) + (cameras - 4) * step;
+        if (base < 0) base = 0;
+      }
 
       var installPer = num(prices.installationPerCamera);
       var cablePerM = num(prices.cablePerMeter);
