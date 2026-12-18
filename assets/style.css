@@ -367,6 +367,9 @@ section[id] { scroll-margin-top: 92px; }
   padding: 26px;
   box-shadow: var(--shadow-sm);
 }
+/* the hidden attribute must win over layout display rules */
+[hidden] { display: none !important; }
+
 .field { display: flex; flex-direction: column; gap: 8px; }
 .field label { font-size: .87rem; font-weight: 700; color: var(--ink); }
 .field select {
