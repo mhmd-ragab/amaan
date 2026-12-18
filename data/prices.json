@@ -25,5 +25,7 @@
     "4TB": 4500,
     "6TB": 0,
     "8TB": 0
-  }
+  },
+  "diskIncludedSize": "500GB",
+  "diskPriceMode": "full"
 }

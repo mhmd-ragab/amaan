@@ -262,10 +262,19 @@
         total = base + installation + cabling;
       }
 
-      var diskPrice = num((prices.disks || {})[disk]);
-      if (diskPrice > 0) {
-        lines.push({ label: 'هارد ' + selectedText(form.disk), amount: diskPrice });
-        total += diskPrice;
+      var diskTable = prices.disks || {};
+      var includedDisk = prices.diskIncludedSize || '500GB';
+      var diskPrice = num(diskTable[disk]);
+      if (disk && disk === includedDisk) {
+        /* الهارد الافتراضي داخل سعر الباكدج */
+      } else if (diskPrice > 0) {
+        var diskAdd = prices.diskPriceMode === 'difference'
+          ? diskPrice - num(diskTable[includedDisk])
+          : diskPrice;
+        if (diskAdd !== 0) {
+          lines.push({ label: 'هارد ' + selectedText(form.disk), amount: diskAdd });
+          total += diskAdd;
+        }
       }
 
       var screenIncluded = num(prices.screenIncludedPrice);
