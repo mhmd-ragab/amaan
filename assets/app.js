@@ -145,6 +145,8 @@
     if (lead && site.heroLead) lead.textContent = site.heroLead;
     var address = document.getElementById('cAddress');
     if (address && site.address) address.textContent = site.address;
+    var hoursEl = document.getElementById('cHours');
+    if (hoursEl && site.hours) hoursEl.textContent = site.hours;
 
     var phones = Array.isArray(site.phones) ? site.phones : [];
     if (phones.length) {

@@ -3,30 +3,26 @@
   "currency": "ج.م",
   "updated": "2026-12-19",
   "note": "الأسعار تقريبية ومش نهائية، وبتتغير حسب سعر السوق وقت التركيب.",
-
   "packages": {
     "4": 4500,
     "8": 7500
   },
   "perExtraCamera": 750,
-
   "installationAndCableIncludedInPackage": true,
-  "installationPerCamera": 0,
-  "cablePerMeter": 0,
+  "installationPerCamera": 150,
+  "cablePerMeter": 7.5,
   "connectorsPerCamera": 0,
-
   "screenIncludedPrice": 1000,
   "screens": {
     "17": 1000,
     "32": 7500
   },
-
   "disks": {
     "0": 0,
     "500GB": 700,
-    "1TB": 0,
+    "1TB": 2000,
     "2TB": 3500,
-    "4TB": 0,
+    "4TB": 4500,
     "6TB": 0,
     "8TB": 0
   }
