@@ -275,11 +275,13 @@
         }
       } else if (screenPrice > 0) {
         var diff = screenPrice - screenIncluded;
-        lines.push({
-          label: 'شاشة ' + selectedText(form.screenSize) + (screenIncluded > 0 ? ' (بدل الشاشة الداخلة)' : ''),
-          amount: diff
-        });
-        total += diff;
+        if (diff !== 0) {
+          lines.push({
+            label: 'شاشة ' + selectedText(form.screenSize) + (screenIncluded > 0 ? ' (بدل الشاشة الداخلة)' : ''),
+            amount: diff
+          });
+          total += diff;
+        }
       }
     }
 
