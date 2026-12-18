@@ -7,6 +7,7 @@
   var WA_NUMBER = '201120020888';
   var WA_MESSAGE = 'أنا مهتم بالكاميرات';
   var WA_FOOTER = 'الأسعار تقريبية ومش نهائية، وبتتغير حسب سعر السوق وقت التركيب.';
+  var leadEndpoint = '';
 
   function waLink(text, number) {
     return 'https://wa.me/' + (number || WA_NUMBER) + '?text=' + encodeURIComponent(text || WA_MESSAGE);
@@ -137,6 +138,7 @@
 
   function renderSite(site) {
     if (!site) return;
+    if (site.leadEndpoint) leadEndpoint = site.leadEndpoint;
     var title = document.getElementById('heroTitle');
     if (title && site.heroTitle) title.textContent = site.heroTitle;
     var lead = document.getElementById('heroLead');
@@ -342,6 +344,94 @@
       applyPriceOptions();
       calc();
     }).catch(function () { /* keep the safe default */ });
+  }
+
+  /* ---------- lead form ---------- */
+  var leadForm = document.getElementById('leadForm');
+  if (leadForm) {
+    var leadMsg = document.getElementById('leadMsg');
+    var leadSubmit = document.getElementById('leadSubmit');
+    var leadName = document.getElementById('leadName');
+    var leadPhone = document.getElementById('leadPhone');
+    var leadArea = document.getElementById('leadArea');
+    var leadNeed = document.getElementById('leadNeed');
+    var leadNote = document.getElementById('leadNote');
+
+    var showLeadMsg = function (text, ok) {
+      if (!leadMsg) return;
+      leadMsg.textContent = text;
+      leadMsg.className = 'lead-msg ' + (ok ? 'ok' : 'err');
+      leadMsg.hidden = false;
+    };
+
+    var leadWhatsApp = function (data) {
+      var lines = [
+        'طلب معاينة من الموقع',
+        'الاسم: ' + data.name,
+        'الموبايل: ' + data.phone,
+        'المنطقة: ' + data.area,
+        'محتاج: ' + data.need
+      ];
+      if (data.note) lines.push('ملاحظات: ' + data.note);
+      return waLink(lines.join('\n'));
+    };
+
+    leadForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var name = (leadName.value || '').trim();
+      var phone = (leadPhone.value || '').trim();
+      var digits = phone.replace(/[^\d]/g, '');
+      if (digits.indexOf('20') === 0) digits = '0' + digits.slice(2);
+
+      if (name.length < 2) {
+        showLeadMsg('اكتب اسمك الأول.', false);
+        leadName.focus();
+        return;
+      }
+      if (!/^01[0125]\d{8}$/.test(digits)) {
+        showLeadMsg('رقم الموبايل مش مظبوط — اكتبه زي 01xxxxxxxxx.', false);
+        leadPhone.focus();
+        return;
+      }
+
+      var data = {
+        name: name,
+        phone: digits,
+        area: leadArea.value,
+        need: leadNeed.value,
+        note: (leadNote.value || '').trim(),
+        page: window.location.href,
+        ts: new Date().toISOString()
+      };
+
+      if (!leadEndpoint) {
+        window.open(leadWhatsApp(data), '_blank', 'noopener');
+        showLeadMsg('فتحنا واتساب وعليها بياناتك — ابعت الرسالة وهنرد عليك.', true);
+        return;
+      }
+
+      if (leadSubmit) {
+        leadSubmit.disabled = true;
+        leadSubmit.textContent = 'بنبعت...';
+      }
+      fetch(leadEndpoint, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(data)
+      }).then(function () {
+        leadForm.reset();
+        showLeadMsg('وصلنا طلبك، هنكلمك في أقرب وقت.', true);
+      }).catch(function () {
+        window.open(leadWhatsApp(data), '_blank', 'noopener');
+        showLeadMsg('حصلت مشكلة في الإرسال، فتحنا واتساب بدلًا منها — ابعت الرسالة.', false);
+      }).then(function () {
+        if (leadSubmit) {
+          leadSubmit.disabled = false;
+          leadSubmit.textContent = 'ابعت الطلب';
+        }
+      });
+    });
   }
 
   /* ---------- content from GitHub-managed files ---------- */
