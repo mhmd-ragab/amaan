@@ -8,6 +8,8 @@
   var WA_MESSAGE = 'أنا مهتم بالكاميرات';
   var WA_FOOTER = 'الأسعار تقريبية ومش نهائية، وبتتغير حسب سعر السوق وقت التركيب.';
   var leadEndpoint = '';
+  var leadAccessKey = '';
+  var leadSubject = 'ليد جديد من موقع أمان';
 
   function waLink(text, number) {
     return 'https://wa.me/' + (number || WA_NUMBER) + '?text=' + encodeURIComponent(text || WA_MESSAGE);
@@ -139,6 +141,8 @@
   function renderSite(site) {
     if (!site) return;
     if (site.leadEndpoint) leadEndpoint = site.leadEndpoint;
+    if (site.leadAccessKey) leadAccessKey = site.leadAccessKey;
+    if (site.leadSubject) leadSubject = site.leadSubject;
     var title = document.getElementById('heroTitle');
     if (title && site.heroTitle) title.textContent = site.heroTitle;
     var lead = document.getElementById('heroLead');
@@ -426,12 +430,28 @@
         leadSubmit.disabled = true;
         leadSubmit.textContent = 'بنبعت...';
       }
+      var payload = {
+        access_key: leadAccessKey,
+        subject: leadSubject,
+        from_name: 'موقع أمان — فرع العياط',
+        name: data.name,
+        phone: data.phone,
+        area: data.area,
+        need: data.need,
+        note: data.note,
+        page: data.page,
+        time: data.ts,
+        botcheck: false
+      };
+
       fetch(leadEndpoint, {
         method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(data)
-      }).then(function () {
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; });
+      }).then(function (out) {
+        if (!out || out.success !== true) throw new Error('send failed');
         leadForm.reset();
         showLeadMsg('وصلنا طلبك، هنكلمك في أقرب وقت.', true);
       }).catch(function () {
