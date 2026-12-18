@@ -252,6 +252,11 @@
       var cabling = meters * cablePerM + cameras * connPer;
       var inclusive = prices.installationAndCableIncludedInPackage !== false;
 
+      if (form.cableMeters) {
+        var cableRow = form.cableMeters.closest('.field');
+        if (cableRow) cableRow.hidden = inclusive;
+      }
+
       if (inclusive) {
         var equipment = base - installation - cabling;
         if (equipment < 0) equipment = 0;
@@ -349,6 +354,32 @@
       msg.push(WA_FOOTER);
       send.href = waLink(msg.join('\n'));
     }
+  }
+
+  /* pick the closest matching option: exact first, then the next size up */
+  function pickOption(select, n) {
+    if (!select) return null;
+    var opts = Array.prototype.filter.call(select.options, function (o) { return !o.disabled; });
+    var exact = null, bigger = null, last = null;
+    opts.forEach(function (o) {
+      var v = parseInt(o.value, 10);
+      if (!isFinite(v)) return;
+      last = o;
+      if (v === n && !exact) exact = o;
+      if (v > n && !bigger) bigger = o;
+    });
+    return exact || bigger || last;
+  }
+
+  if (form && form.cameras) {
+    form.cameras.addEventListener('change', function () {
+      var n = parseInt(form.cameras.value, 10) || 0;
+      var channels = pickOption(form.channels, n);
+      if (channels) form.channels.value = channels.value;
+      var onRecorder = pickOption(form.camerasOnRecorder, n);
+      if (onRecorder) form.camerasOnRecorder.value = onRecorder.value;
+      calc();
+    });
   }
 
   if (form) {
