@@ -1,22 +1,33 @@
 {
-  "_help": "عدّل الأرقام هنا بس. أي رقم 0 معناه إن السعر لسه مش محدد، ومش هيظهر في الحساب.",
+  "_help": "عدّل الأرقام هنا بس. أي رقم 0 معناه إن السعر لسه مش محدد، والاختيار بتاعه مش هيظهر للعميل.",
   "currency": "ج.م",
-  "updated": "",
-  "pricePerCamera": 0,
-  "recorders": {
-    "DVR": { "4": 0, "8": 0, "16": 0, "32": 0 },
-    "NVR": { "4": 0, "8": 0, "16": 0, "32": 0 }
+  "updated": "2026-12-19",
+  "note": "الأسعار تقريبية ومش نهائية، وبتتغير حسب سعر السوق وقت التركيب.",
+
+  "packages": {
+    "4": 4500,
+    "8": 7500
   },
+  "perExtraCamera": 750,
+
+  "installationAndCableIncludedInPackage": true,
+  "installationPerCamera": 0,
   "cablePerMeter": 0,
   "connectorsPerCamera": 0,
+
+  "screenIncludedPrice": 1000,
+  "screens": {
+    "17": 1000,
+    "32": 7500
+  },
+
   "disks": {
     "0": 0,
-    "500GB": 0,
+    "500GB": 700,
     "1TB": 0,
-    "2TB": 0,
+    "2TB": 3500,
     "4TB": 0,
     "6TB": 0,
     "8TB": 0
-  },
-  "installationPerCamera": 0
+  }
 }

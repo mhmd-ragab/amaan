@@ -206,6 +206,20 @@
             <option value="8TB">8 تيرا</option>
           </select>
         </div>
+        <div class="field">
+          <label for="calcHasScreen">عندك شاشة؟</label>
+          <select id="calcHasScreen" name="hasScreen">
+            <option value="no" selected>لأ، محتاج شاشة</option>
+            <option value="yes">أيوه، عندي شاشة</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="calcScreenSize">مقاس الشاشة</label>
+          <select id="calcScreenSize" name="screenSize">
+            <option value="17" selected>17 بوصة LCD</option>
+            <option value="32">32 بوصة LCD</option>
+          </select>
+        </div>
       </form>
 
       <aside class="calc-result" aria-live="polite">
@@ -219,7 +233,7 @@
         </div>
         <p class="calc-warn" id="calcWarn" hidden></p>
         <a class="btn btn--wa btn--block" id="calcSend" href="https://wa.me/201120020888?text=%D8%A3%D9%86%D8%A7+%D9%85%D9%87%D8%AA%D9%85+%D8%A8%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%8A%D8%B1%D8%A7%D8%AA" target="_blank" rel="noopener">ابعت التفاصيل على واتساب</a>
-        <p class="calc-note">الأرقام تقديرية ومش نهائية. السعر النهائي بيتأكد بعد المعاينة. <span id="calcUpdated"></span></p>
+        <p class="calc-note">الأسعار تقريبية ومش نهائية، وبتتغير حسب سعر السوق وقت التركيب. السعر النهائي بيتأكد بعد المعاينة. <span id="calcUpdated"></span></p>
       </aside>
     </div>
   </div>

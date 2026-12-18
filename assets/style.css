@@ -422,6 +422,7 @@ section[id] { scroll-margin-top: 92px; }
   border-bottom: 1px dashed rgba(255, 255, 255, .12);
 }
 .calc-lines li b { color: #fff; font-weight: 700; white-space: nowrap; }
+.calc-lines li b.is-negative { color: #7ee2a8; }
 .calc-lines .calc-empty { color: #9db2ca; border-bottom: 0; }
 .calc-total {
   display: flex;

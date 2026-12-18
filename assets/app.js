@@ -6,6 +6,7 @@
   var BRANCH = 'main';
   var WA_NUMBER = '201120020888';
   var WA_MESSAGE = 'أنا مهتم بالكاميرات';
+  var WA_FOOTER = 'الأسعار تقريبية ومش نهائية، وبتتغير حسب سعر السوق وقت التركيب.';
 
   function waLink(text, number) {
     return 'https://wa.me/' + (number || WA_NUMBER) + '?text=' + encodeURIComponent(text || WA_MESSAGE);
@@ -171,66 +172,118 @@
 
   function num(value) {
     var n = typeof value === 'number' ? value : parseFloat(value);
-    return isFinite(n) && n > 0 ? n : 0;
+    return isFinite(n) ? n : 0;
   }
 
   function fmt(n) {
     var currency = (prices && prices.currency) || 'ج.م';
-    return n.toLocaleString('en-US') + ' ' + currency;
+    return Math.round(n).toLocaleString('en-US') + ' ' + currency;
   }
 
   function selectedText(select) {
     return select && select.options[select.selectedIndex] ? select.options[select.selectedIndex].text : '';
   }
 
+  /* hide options that have no price in the config */
+  function pruneSelect(select, priceOf, keepZero) {
+    if (!select) return;
+    Array.prototype.forEach.call(select.options, function (opt) {
+      var hide = priceOf(opt.value) <= 0 && !(keepZero && opt.value === '0');
+      opt.hidden = hide;
+      opt.disabled = hide;
+    });
+    var current = select.options[select.selectedIndex];
+    if (current && current.hidden) {
+      var firstVisible = Array.prototype.filter.call(select.options, function (o) { return !o.hidden; })[0];
+      if (firstVisible) select.value = firstVisible.value;
+    }
+  }
+
+  function applyPriceOptions() {
+    if (!prices) return;
+    pruneSelect(form.disk, function (value) {
+      return num((prices.disks || {})[value]);
+    }, true);
+    pruneSelect(form.screenSize, function (value) {
+      return num((prices.screens || {})[value]);
+    }, false);
+  }
+
   function calc() {
     if (!form) return;
+
     var cameras = parseInt(form.cameras.value, 10) || 0;
     var recorderType = form.recorderType.value;
     var channels = form.channels.value;
     var onRecorder = parseInt(form.camerasOnRecorder.value, 10) || 0;
     var meters = parseInt(form.cableMeters.value, 10) || 0;
     var disk = form.disk.value;
+    var hasScreen = form.hasScreen ? form.hasScreen.value : 'no';
+    var screenSize = form.screenSize ? form.screenSize.value : '17';
 
     var lines = [];
     var total = 0;
 
-    function add(label, amount) {
-      if (amount > 0) {
-        lines.push({ label: label, amount: amount });
-        total += amount;
-      }
-    }
-
     if (prices) {
-      var perCamera = num(prices.pricePerCamera);
-      if (cameras && perCamera) add('كاميرات (' + cameras + ' × ' + fmt(perCamera) + ')', cameras * perCamera);
+      /* package price: 4-camera package, plus the per-camera step beyond it */
+      var pkg = (prices.packages || {})['4'] || 0;
+      var step = num(prices.perExtraCamera);
+      var base = pkg + (cameras - 4) * step;
+      if (base < 0) base = 0;
 
-      var recorders = prices.recorders || {};
-      var recorderPrice = recorders[recorderType] ? num(recorders[recorderType][channels]) : 0;
-      if (recorderPrice) add('مسجل ' + recorderType + ' — ' + selectedText(form.channels), recorderPrice);
+      var installPer = num(prices.installationPerCamera);
+      var cablePerM = num(prices.cablePerMeter);
+      var connPer = num(prices.connectorsPerCamera);
+      var installation = cameras * installPer;
+      var cabling = meters * cablePerM + cameras * connPer;
+      var inclusive = prices.installationAndCableIncludedInPackage !== false;
 
-      var perMeter = num(prices.cablePerMeter);
-      if (meters && perMeter) add('كابل ووصلات (' + meters + ' متر)', meters * perMeter);
+      if (inclusive) {
+        var equipment = base - installation - cabling;
+        if (equipment < 0) equipment = 0;
+        lines.push({ label: 'أجهزة (كاميرات + مسجل) — ' + cameras + ' كاميرا', amount: equipment });
+        if (installation > 0) lines.push({ label: 'مصنعية تركيب (تقديري، داخل الباكدج)', amount: installation });
+        if (cabling > 0) lines.push({ label: 'كابل ووصلات (تقديري، داخل الباكدج)', amount: cabling });
+        total = base;
+      } else {
+        lines.push({ label: 'باكدج الأجهزة — ' + cameras + ' كاميرا', amount: base });
+        if (installation > 0) lines.push({ label: 'مصنعية تركيب (تقديري)', amount: installation });
+        if (cabling > 0) lines.push({ label: 'كابل ووصلات (تقديري)', amount: cabling });
+        total = base + installation + cabling;
+      }
 
-      var perConnector = num(prices.connectorsPerCamera);
-      if (cameras && perConnector) add('وصلات (' + cameras + ' كاميرا)', cameras * perConnector);
+      var diskPrice = num((prices.disks || {})[disk]);
+      if (diskPrice > 0) {
+        lines.push({ label: 'هارد ' + selectedText(form.disk), amount: diskPrice });
+        total += diskPrice;
+      }
 
-      var disks = prices.disks || {};
-      var diskPrice = num(disks[disk]);
-      if (diskPrice) add('هارد ' + selectedText(form.disk), diskPrice);
-
-      var perInstall = num(prices.installationPerCamera);
-      if (cameras && perInstall) add('تركيب وضبط (' + cameras + ' كاميرا)', cameras * perInstall);
+      var screenIncluded = num(prices.screenIncludedPrice);
+      var screenPrice = num((prices.screens || {})[screenSize]);
+      if (hasScreen === 'yes') {
+        if (screenIncluded > 0) {
+          lines.push({ label: 'خصم شاشة (عندك شاشة)', amount: -screenIncluded });
+          total -= screenIncluded;
+        }
+      } else if (screenPrice > 0) {
+        var diff = screenPrice - screenIncluded;
+        lines.push({
+          label: 'شاشة ' + selectedText(form.screenSize) + (screenIncluded > 0 ? ' (بدل الشاشة الداخلة)' : ''),
+          amount: diff
+        });
+        total += diff;
+      }
     }
 
     var linesEl = document.getElementById('calcLines');
     if (linesEl) {
       linesEl.innerHTML = lines.length
         ? lines.map(function (line) {
-            return '<li><span>' + esc(line.label) + '</span><b>' + esc(fmt(line.amount)) + '</b></li>';
+            var negative = line.amount < 0;
+            return '<li><span>' + esc(line.label) + '</span><b' + (negative ? ' class="is-negative"' : '') + '>' +
+              esc((negative ? '− ' : '') + fmt(Math.abs(line.amount))) + '</b></li>';
           }).join('')
-        : '<li class="calc-empty">الأسعار التفصيلية لسه بتتحدّث — ابعتلنا الاختيارات على واتساب ونرد عليك بالسعر.</li>';
+        : '<li class="calc-empty">اختار المكونات وهنحسبلك التقدير.</li>';
     }
 
     var totalEl = document.getElementById('calcTotal');
@@ -244,6 +297,11 @@
       } else {
         warn.hidden = true;
       }
+    }
+
+    if (form.screenSize) {
+      var screenRow = form.screenSize.closest('.field');
+      if (screenRow) screenRow.hidden = hasScreen === 'yes';
     }
 
     var updated = document.getElementById('calcUpdated');
@@ -260,9 +318,11 @@
         'قنوات المسجل: ' + channels,
         'كاميرات على المسجل: ' + onRecorder,
         'طول الكابل والوصلات: ' + meters + ' متر',
-        'الهارد: ' + selectedText(form.disk)
+        'الهارد: ' + selectedText(form.disk),
+        'الشاشة: ' + (hasScreen === 'yes' ? 'عندي شاشة' : 'محتاج شاشة ' + selectedText(form.screenSize))
       ];
       if (total > 0) msg.push('التقدير المبدئي: ' + fmt(total));
+      msg.push(WA_FOOTER);
       send.href = waLink(msg.join('\n'));
     }
   }
@@ -273,6 +333,7 @@
     calc();
     getJSON('data/prices.json').then(function (data) {
       prices = data;
+      applyPriceOptions();
       calc();
     }).catch(function () { /* keep the safe default */ });
   }
